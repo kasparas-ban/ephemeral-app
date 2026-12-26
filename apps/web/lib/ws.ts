@@ -77,6 +77,7 @@ export class WSClient {
     };
 
     ws.onerror = (e) => {
+      if (this.intentionallyClosed) return;
       console.error("WebSocket error", e);
     };
 
