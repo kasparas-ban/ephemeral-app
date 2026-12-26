@@ -75,7 +75,8 @@ export default function InfoOverlay({ onClose }: { onClose: () => void }) {
             animate={{ opacity: 1 }}
             transition={stagger(0.6)}
           >
-            words drift in from strangers, then they&apos;re gone.
+            words drift in from strangers, then they&apos;re gone. when no one
+            is here, the page mutters to itself.
           </motion.p>
           <motion.div
             className="mt-12"

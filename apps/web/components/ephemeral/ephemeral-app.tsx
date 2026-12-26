@@ -1,20 +1,24 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useAtomValue } from "jotai";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import LocalEphemeral from "@/components/ephemeral/local-ephemeral";
+import MurmurEphemeral, {
+  type MurmurHandle,
+} from "@/components/ephemeral/murmur-ephemeral";
 import RemoteEphemeral from "@/components/ephemeral/remote-ephemeral";
 import useVisibleViewport from "@/hooks/useVisibleViewport";
 import type { Placements, Point, Rect, Size } from "@/lib/spatial";
 import { layoutUsers } from "@/lib/spatial";
-import { connectedUsersAtom } from "@/stores/stores";
+import { connectedUsersAtom, wsClientAtom } from "@/stores/stores";
 import { isKeyboardOpenAtom, visibleViewportRectAtom } from "@/stores/viewport";
 
 import InfoOverlay from "../info-overlay/info-overlay";
+import HelpLink from "./help-link";
 
 const CANVAS_PADDING = 24;
 const EPHEMERAL_GAP = 36;
@@ -22,6 +26,7 @@ const EPHEMERAL_SLOT_MAX_SIZE: Size = { width: 240, height: 136 };
 const EPHEMERAL_CARET_INSET_RIGHT = 40;
 const KEYBOARD_INPUT_GAP = 20;
 const KEYBOARD_INPUT_LEFT_OFFSET_INCREASE = 24;
+const MURMUR_ID = "murmur";
 
 export default function EphemeralApp() {
   useVisibleViewport();
@@ -83,18 +88,24 @@ export default function EphemeralApp() {
 }
 
 function EphemeralLayer() {
+  const murmurRef = useRef<MurmurHandle>(null);
+  const [needsHelp, setNeedsHelp] = useState(false);
   const connectedUsers = useAtomValue(connectedUsersAtom);
+  const hasClient = useAtomValue(wsClientAtom) !== null;
   const isKeyboardOpen = useAtomValue(isKeyboardOpenAtom);
   const viewportRect = useAtomValue(visibleViewportRectAtom);
   const slotSize = createEphemeralSlotSize(viewportRect);
   const localRect = createLocalRect(viewportRect, slotSize, isKeyboardOpen);
+
+  // The client only exists in the browser, where random placement is safe.
+  const isAlone = hasClient && connectedUsers.length === 0;
 
   // Remember the last layout so Visitors keep their spot as others come and go.
   const [previousPlacements, setPreviousPlacements] = useState<Placements>(
     () => new Map(),
   );
   const placements = layoutUsers({
-    userIds: connectedUsers.map((user) => user.id),
+    userIds: isAlone ? [MURMUR_ID] : connectedUsers.map((user) => user.id),
     bounds: createCanvasBounds(viewportRect),
     itemSize: slotSize,
     reservedRects: [localRect],
@@ -102,6 +113,7 @@ function EphemeralLayer() {
     previous: previousPlacements,
   });
   if (placements !== previousPlacements) setPreviousPlacements(placements);
+  const murmurPoint = placements.get(MURMUR_ID);
 
   return (
     <>
@@ -114,7 +126,9 @@ function EphemeralLayer() {
           slotWidth={slotSize.width}
           alignBottom={isKeyboardOpen}
         >
-          <LocalEphemeral />
+          <LocalEphemeral
+            onAction={(action) => murmurRef.current?.hear(action)}
+          />
         </CompositionAnchor>
       </EphemeralSlot>
 
@@ -135,6 +149,26 @@ function EphemeralLayer() {
           </EphemeralSlot>
         );
       })}
+
+      <AnimatePresence>
+        {murmurPoint && (
+          <EphemeralSlot
+            key={MURMUR_ID}
+            point={murmurPoint}
+            size={slotSize}
+            testId="murmur-slot"
+          >
+            <CompositionAnchor slotWidth={slotSize.width}>
+              <MurmurEphemeral
+                ref={murmurRef}
+                onNeedsHelp={() => setNeedsHelp(true)}
+              />
+            </CompositionAnchor>
+          </EphemeralSlot>
+        )}
+      </AnimatePresence>
+
+      {needsHelp && <HelpLink />}
     </>
   );
 }

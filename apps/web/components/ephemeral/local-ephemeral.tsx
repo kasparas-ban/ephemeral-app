@@ -18,7 +18,11 @@ import { hasOnScreenKeyboardAtom, isKeyboardOpenAtom } from "@/stores/viewport";
 import Composition, { type CompositionHandle } from "./composition";
 import StartTypingHint from "./start-typing-hint";
 
-export default function LocalEphemeral() {
+export default function LocalEphemeral({
+  onAction,
+}: {
+  onAction?: (action: TypingAction) => void;
+}) {
   const compositionRef = useRef<CompositionHandle>(null);
   const lastAcceptedActionRef = useRef<TypingAction | null>(null);
   const appliedCompositionRef = useRef("");
@@ -31,6 +35,7 @@ export default function LocalEphemeral() {
     lastAcceptedActionRef.current = action;
     compositionRef.current?.apply(action);
     wsClient?.send(actionToClientMessage(action));
+    onAction?.(action);
   };
 
   const applyInputEvent = (event: InputEvent) => {

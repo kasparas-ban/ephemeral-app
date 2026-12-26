@@ -1,3 +1,4 @@
+import { sleep } from "@/lib/sleep";
 import { ClientMessage } from "@/lib/types";
 import { sanitizeKeyboardText } from "@/lib/typing";
 import { ConnectionStatus, WSClient } from "@/lib/ws";
@@ -168,23 +169,4 @@ function normalizeOptions(options: DevBotControllerOptions) {
 function clamp(value: number, min: number, max: number) {
   if (Number.isNaN(value)) return min;
   return Math.min(max, Math.max(min, value));
-}
-
-function sleep(ms: number, signal: AbortSignal) {
-  return new Promise<void>((resolve) => {
-    if (signal.aborted) {
-      resolve();
-      return;
-    }
-
-    const timeoutId = setTimeout(done, ms);
-
-    function done() {
-      signal.removeEventListener("abort", done);
-      clearTimeout(timeoutId);
-      resolve();
-    }
-
-    signal.addEventListener("abort", done, { once: true });
-  });
 }

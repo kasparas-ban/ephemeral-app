@@ -16,6 +16,10 @@ is saved.
   words, and they blur out on every screen.
 - **See who is here.** Other visitors appear as their own lines of text, and
   disappear when they leave.
+- **Alone, the page murmurs.** When nobody else is connected, the page types a
+  few lines of its own and answers what you write. The lines are prewritten,
+  sometimes with your own words filled in, and chosen in your browser. The page
+  goes quiet when someone arrives.
 - **Keyboard characters only.** Input is limited to printable ASCII, so there
   are no emojis or pasted symbols.
 

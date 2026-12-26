@@ -51,6 +51,7 @@ A Turborepo monorepo with pnpm workspaces.
   - `components/ephemeral` renders local and remote Compositions.
   - `components/info-overlay` is the info screen.
   - `lib` holds the WebSocket client, message types, and typing logic.
+    `lib/murmur` holds the Murmur; its lines are in `lines.ts`.
   - `stores` holds Jotai atoms for the WebSocket client, presence, and the
     visible viewport.
 - `apps/api` is the Go `net/http` API. `realtime` contains the Hub and Client
@@ -70,6 +71,10 @@ cleared by Enter or by the Visitor leaving.
 **Presence**:
 The list of other connected Visitors, sent to each Visitor whenever someone
 joins or leaves.
+
+**Murmur**:
+Prewritten lines the page types to a Visitor who is alone. It runs in the
+browser, is never relayed, and must not pass for a person.
 
 **Relay**:
 The API forwarding a typing message from one Visitor to all others, without
